@@ -1,0 +1,49 @@
+浏览器: headless msedge.exe
+时间: 2026-12-11T16:52:54.036Z
+
+ITEM | EXPECT | ACTUAL | RESULT
+AC1 首屏渲染完成(无JS错误) | 1/0 | 1/0 | PASS
+AC1 推荐流动态卡片数 | 12 | 12 | PASS
+AC1 顶部频道标签 | 推荐|关注|本楼层 | 推荐|关注|本楼层 | PASS
+AC1 头像/昵称/企业名/认证/时间 | 12/12/12/12/12 | 12/12/12/12/12 | PASS
+AC1 角标 置顶/官方/经营 | 1/2/2 | 1/2/2 | PASS
+AC1 九宫格卡片数/单格最多图片 | 10/9 | 10/9 | PASS
+AC1 话题/点赞/评论/转发 | 21/12/12/12 | 21/12/12/12 | PASS
+AC1 查看全部评论/发布按钮 | 12/1 | 12/1 | PASS
+AC1 卡片内企业关注入口数 | 9 | 9 | PASS
+AC1 卡片评论区二级回复数 | 2 | 2 | PASS
+AC1 正文折叠/展开(高度与按钮切换) | true | true | PASS
+点赞与取消 | 1286/1287/1286 | 1286/1287/1286 | PASS
+频道切换 关注/本楼层卡片数 | 3/4 | 3/4 | PASS
+关注企业后关注频道 +1 | 已关注 星野云图科技，动态会出现在关注频道/4 | 已关注 星野云图科技，动态会出现在关注频道/4 | PASS
+AC2 评论浮层(二级评论+举报入口) | true/true/3/1/true | true/true/3/1/true | PASS
+AC2 评论浮层内举报入口可点开 | true/4 | true/4 | PASS
+评论不超过 200 字 | 200/200/200 | 200/200/200 | PASS
+发送后评论数 +1 且浮层关闭 | 97/true | 97/true | PASS
+AC2 举报 4 个原因可见且未选中不可提交 | 4/true | 4/true | PASS
+选中原因后可提交 | false | false | PASS
+AC2 提交后从本人列表隐藏(12->11) | 11 | 11 | PASS
+AC2 提示文案 | 已提交，感谢反馈 | 已提交，感谢反馈 | PASS
+AC2 记录写入本地 state(动态id/原因) | p01/不实信息 | p01/不实信息 | PASS
+AC2 举报关系保存在本地 state(动态id+原因) | ["p01"]/1/不实信息/11 | ["p01"]/1/不实信息/11 | PASS
+AC3 审核中角标帧 | true/true | true/true | PASS
+AC3 被驳回角标帧并显示驳回原因 | true/true | true/true | PASS
+AC3 审核中/被驳回动态不在公开流 | 0 | 0 | PASS
+AC3 补充 被折叠角标+折叠原因 | true/true | true/true | PASS
+AC4 状态帧 empty-follow | empty-follow | empty-follow | PASS
+AC4 状态帧 empty-nodata | empty-nodata | empty-nodata | PASS
+AC4 状态帧 loading | loading | loading | PASS
+AC4 评论发送失败帧 | true/true | true/true | PASS
+AC4 状态帧 network-error | network-error | network-error | PASS
+AC4 关注为空时推荐可关注企业数 | 3 | 3 | PASS
+关注按钮点击生效 | 已关注 拓野精密，动态会出现在关注频道 | 已关注 拓野精密，动态会出现在关注频道 | PASS
+补充 发布后进入审核中 | reviewing/5 | reviewing/5 | PASS
+补充 九宫格点开大图 | true/1 / 6 | true/1 / 6 | PASS
+补充 加载更多提示 | true/已经到底了，共 12 条动态 | true/已经到底了，共 12 条动态 | PASS
+本人动态可删除 | 4->3/动态已删除 | 4->3/动态已删除 | PASS
+画板墙帧数 | 15/15 | 15/15 | PASS
+无 JS 运行时错误(window.onerror) | [] | [] | PASS
+无控制台错误/异常(CDP) | [] | [] | PASS
+无外部网络请求(资源全为本地 file://) | [] | [] | PASS
+
+TOTAL 43  PASS 43  FAIL 0

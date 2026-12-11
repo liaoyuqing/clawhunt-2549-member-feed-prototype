@@ -1,0 +1,5 @@
+AC | 状态项 | 期望值 | 实测值 | 证据截图
+AC1 | 推荐流 12 条动态卡 | 12 条且元素齐全 | cards=12，头像/昵称/企业/认证/时间 12，角标 置顶1 官方2 经营2，九宫格10，话题21，互动数三件套12 | 01-feed-recommended.png, 02-expanded.png
+AC2 | 举报 4 原因+提交隐藏 | 4 个原因、提交后 12->11、toast、state 记录 | 原因4，提交后 11，toast=已提交，感谢反馈，hidden=[p01]，reports=1(不实信息) | 08-report-sheet.png, 10-report-submitted.png
+AC3 | 审核中/被驳回角标 | 各一帧，驳回显示原因 | 两帧命中 data-badge，驳回原因全文可见，且不在公开流 | 13-mine-reviewing.png, 14-mine-rejected.png, 15-mine-folded.png
+AC4 | 关注为空/无动态/评论发送失败 | 各一帧 | 三帧命中 data-state=empty-follow/empty-nodata/comment-fail，另有 loading/network-error | 16-empty-follow.png, 17-empty-nodata.png, 12-comment-fail.png, 18-loading.png, 19-network-error.png

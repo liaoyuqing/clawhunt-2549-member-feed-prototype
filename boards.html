@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会员动态 · 画板墙（15 状态帧）</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="boards">
+  <div class="boards-head">
+    <h1>会员动态 · 画板墙</h1>
+    <p>pages/feed/index 可点击原型的静态画板，每一帧都是 375 × 812，与 index.html 共用同一套渲染函数与样例数据，不是另画的贴图。</p>
+    <p>帧数：<b id="frame-count">0</b>；样例动态 12 条；数据与交互说明见 <a href="index.html">index.html</a> 与仓库 README。</p>
+    <div class="tagline">
+      <span>AC1 动态卡全元素 · 12 条样例</span>
+      <span>AC2 举报 4 原因 · 提交后隐藏</span>
+      <span>AC3 审核中 / 被驳回（含原因）</span>
+      <span>AC4 关注为空 / 无动态 / 评论发送失败</span>
+      <span>补充：加载骨架 / 网络异常 / 发布浮层</span>
+    </div>
+  </div>
+  <div class="board-grid" id="board-grid"></div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/boards.js"></script>
+</body>
+</html>

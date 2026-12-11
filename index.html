@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会员动态 · 可点击原型（pages/feed/index）</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<main class="stage">
+  <div class="device">
+    <div class="screen" id="phone" data-ready="0"></div>
+  </div>
+
+  <aside class="device-note">
+    <h1>会员动态 · 可点击原型</h1>
+    <div class="meta">S1-PROTO-029 · pages/feed/index · 375 × 812 · 纯静态</div>
+
+    <h2>可以点的操作</h2>
+    <ul>
+      <li>频道：推荐 / 关注 / 本楼层</li>
+      <li>长文「展开全文」「收起」、图片九宫格点开大图</li>
+      <li>点赞 / 取消点赞，评论数随发表 +1</li>
+      <li>「⋯」→ 举报：4 个原因单选，提交后该动态从列表移除</li>
+      <li>评论浮层内也有「举报该动态」入口（企业号）</li>
+      <li>右上「我的动态」：审核中 / 被驳回（含原因）/ 已折叠（含原因）</li>
+      <li>右下角「+」发布 → 进入审核中状态</li>
+    </ul>
+
+    <h2>状态直达（画板同款）</h2>
+    <div class="dl">
+      <button onclick="window.__DEMO.go('empty-follow')">关注为空</button>
+      <button onclick="window.__DEMO.go('nodata')">无动态</button>
+      <button onclick="window.__DEMO.go('loading')">加载骨架</button>
+      <button onclick="window.__DEMO.go('comment-fail')">评论发送失败</button>
+      <button onclick="window.__DEMO.go('error')">网络异常</button>
+      <button onclick="window.__DEMO.go('mine-reviewing')">审核中</button>
+      <button onclick="window.__DEMO.go('mine-rejected')">被驳回</button>
+      <button onclick="window.__DEMO.go('mine-folded')">已折叠</button>
+      <button onclick="window.__DEMO.go('report')">举报弹层</button>
+      <button onclick="window.__DEMO.go('comment')">评论浮层</button>
+      <button onclick="window.__DEMO.go('publish')">发布浮层</button>
+      <button onclick="window.__DEMO.reset()">重置演示数据</button>
+    </div>
+
+    <h2>其它</h2>
+    <ul>
+      <li><a href="boards.html">打开画板墙（15 帧 375×812）</a></li>
+      <li>本页不请求任何外部接口：不依赖第三方静态资源、不下载字体、不含图片文件，图标全部内联 SVG。</li>
+      <li>状态变化记录在内存与浏览器本地存储（键 <code>clawhunt-2549-feed-state</code>），刷新后保留举报隐藏关系。</li>
+    </ul>
+  </aside>
+</main>
+<div id="js-error-log" hidden></div>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

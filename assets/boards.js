@@ -4,6 +4,16 @@
   var DATA = w.FEED_DATA, U = w.UI;
   var FLOOR3 = ['星野云图科技', '澜川智造', '拓野精密', '云汀医疗'];
 
+  /* 每帧的稳定状态标识：静态复核与交互自检都按 data-state 定位，避免只靠标题猜 */
+  var STATES = {
+    '01': 'feed-recommended', '02': 'feed-follow', '03': 'feed-floor',
+    '04': 'comment-input', '05': 'report-sheet', '06': 'report-submitted',
+    '07': 'empty-follow', '08': 'empty-nodata', '09': 'loading',
+    '10': 'comment-fail', '11': 'network-error', '12': 'mine-reviewing',
+    '13': 'mine-rejected', '14': 'mine-folded', '15': 'publish',
+    '16': 'comment-reply', '17': 'like-toggle', '18': 'published-public'
+  };
+
   function base(patch) {
     var s = {
       view: 'feed', tab: 'rec', mode: null, expanded: {}, likes: {}, comments: {},
@@ -28,19 +38,19 @@
   var commentPost = DATA.posts[0];
   var frames = [
     {
-      no: '01', name: '推荐信息流 · 首屏', ac: 'AC1 · AC4（12 条样例数据入口）',
-      note: '顶部三联标签、官方/置顶/经营角标、6 行折叠+展开、九宫格、话题、互动数、评论区预览、右下角发布按钮。',
+      no: '01', name: '推荐频道 · 12 条动态', ac: 'AC1 · 三频道之一（12 条）',
+      note: '推荐频道首屏：顶部三联标签、官方/置顶/经营角标、6 行折叠+展开、九宫格、话题、互动数、评论区预览、右下角发布按钮；screen 内共 12 张动态卡。',
       st: base({})
     },
     {
-      no: '02', name: '关注频道', ac: 'AC1',
+      no: '02', name: '关注频道 · 3 条动态', ac: 'AC1 · 三频道之一（3 条）',
       st: base({ tab: 'follow' }),
-      note: '只出现已关注企业（澜川智造、拾光文化、南屿数科）的 3 条动态。'
+      note: '只出现已关注企业（澜川智造、拾光文化、南屿数科）的 3 条动态；screen 内共 3 张卡。'
     },
     {
-      no: '03', name: '本楼层频道', ac: 'AC1',
+      no: '03', name: '本楼层频道 · 4 条动态', ac: 'AC1 · 三频道之一（4 条）',
       st: base({ tab: 'floor' }),
-      note: '按同楼层过滤后的 4 条动态，验证频道切换不是静态贴图。'
+      note: '按同楼层过滤后的 4 条动态；screen 内共 4 张卡，验证频道切换不是静态贴图。'
     },
     {
       no: '04', name: '评论浮层（输入中）', ac: 'AC2 / 评论 ≤200 字',
@@ -96,13 +106,28 @@
       no: '15', name: '发布浮层', ac: '发布按钮',
       st: base({ sheet: 'publish' }),
       note: '右下角「+」进入；发布后进入审核中，与 12 帧衔接。'
+    },
+    {
+      no: '16', name: '评论二级回复 · 查看全部评论', ac: 'AC1 · 评论互动',
+      st: base({}),
+      note: 'p01 评论预览第 1 条带「沈知远 回复：…」缩进块；预览最多 3 条，其余收在「查看全部评论（96）」。'
+    },
+    {
+      no: '17', name: '点赞 / 取消点赞对照', ac: 'AC1 · 互动细节',
+      st: base({ likes: { p01: true } }),
+      note: 'p01 红心实心、计数 1286 → 1287；再点一次取消，红心与数字同步还原。'
+    },
+    {
+      no: '18', name: '审核通过后 · 进入公开流', ac: 'AC3 · 审核通过才他人可见',
+      st: base({ posts: DATA.mine.filter(function (p) { return p.status === 'published'; }) }),
+      note: 'm04 审核通过后的公开流形态：他人可见，不再出现「审核中 / 被驳回」角标与说明条。'
     }
   ];
 
   var grid = d.getElementById('board-grid');
   var html = '';
   frames.forEach(function (f) {
-    html += '<section class="board" data-frame="' + f.no + '">' +
+    html += '<section class="board" data-frame="' + f.no + '" data-state="' + (f.state || STATES[f.no]) + '">' +
       '<div class="cap"><span class="no">' + f.no + '</span><span class="nm">' + U.esc(f.name) + '</span>' +
       '<span class="ac">' + U.esc(f.ac) + '</span></div>' +
       '<div class="device"><div class="screen" data-frame-screen="' + f.no + '">' + U.screen(f.st) + '</div></div>' +
@@ -111,5 +136,5 @@
   });
   grid.innerHTML = html;
   d.getElementById('frame-count').textContent = String(frames.length);
-  w.__BOARDS = frames.map(function (f) { return { no: f.no, name: f.name, ac: f.ac }; });
+  w.__BOARDS = frames.map(function (f) { return { no: f.no, name: f.name, ac: f.ac, state: f.state || STATES[f.no] }; });
 })(window, document);

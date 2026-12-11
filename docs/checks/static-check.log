@@ -1,0 +1,32 @@
+无浏览器静态复核: node scripts/staticcheck.mjs
+Node: v26.13.1  时间: 2026-12-11T17:45:22.113Z
+
+ITEM | EXPECT | ACTUAL | RESULT
+index.html 引用本地 data/ui/app 三个脚本 | 3/3 | 3/3 | PASS
+boards.html 引用本地 data/ui/boards 三个脚本 | 3/3 | 3/3 | PASS
+画板墙页面含 board-grid 与帧数占位 | true/true | true/true | PASS
+推荐流动态条数 | 12 | 12 | PASS
+12 条动态字段完整（id/姓名/企业/认证/时间/正文/话题/互动/评论预览） | 0 | 0 | PASS
+九宫格图片数 0–9（单卡≤9） | 0 | 0 | PASS
+本人动态条数与状态覆盖 | 4/reviewing,rejected,folded,published | 4/reviewing,rejected,folded,published | PASS
+被驳回/已折叠动态均带原因 | true/true | true/true | PASS
+频道数据：关注企业/推荐企业/本楼层企业 | 3/3/4 | 3/3/4 | PASS
+频道标签数 | 3 | 3 | PASS
+三个频道名称齐全 | 推荐/关注/本楼层 | 推荐/关注/本楼层 | PASS
+举报原因 4 个且未选中时不可提交 | 4/true | 4/true | PASS
+关注为空状态：状态名 + 推荐企业数 | true/3 | true/3 | PASS
+无动态空态 | true | true | PASS
+评论发送失败状态与草稿保留 | true/true | true/true | PASS
+审核中角标帧 | true/true | true/true | PASS
+被驳回角标帧并显示驳回原因 | true/true | true/true | PASS
+画板墙帧数 | 18 | 18 | PASS
+三频道独立帧 data-state | feed-recommended/feed-follow/feed-floor | feed-recommended/feed-follow/feed-floor | PASS
+画板三频道卡片数（推荐/关注/本楼层） | 12/3/4 | 12/3/4 | PASS
+画板 AC 状态帧齐全（reviewing/rejected/empty-follow/empty-nodata/comment-fail） | 5/5 | 5/5 | PASS
+画板帧标题含三频道名称与帧号 | true | true | PASS
+无外部静态资源 URL/CDN/远程字体 | false | false | PASS
+无 fetch/XMLHttpRequest 远程调用 | false | false | PASS
+无本机绝对路径（盘符路径/用户目录） | false | false | PASS
+无密钥/令牌特征 | false | false | PASS
+
+STATIC OK (26 checks)

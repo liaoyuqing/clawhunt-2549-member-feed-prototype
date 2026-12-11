@@ -124,7 +124,7 @@ async function main() {
   check('AC1 头像/昵称/企业名/认证/时间', '12/12/12/12/12', [el.avatar, el.nick, el.company, el.cert, el.time].join('/'));
   check('AC1 角标 置顶/官方/经营', '1/2/2', [el.pinned, el.official, el.biz].join('/'));
   check('AC1 九宫格卡片数/单格最多图片', '10/9', el.grid + '/' + el.maxTiles);
-  check('AC1 话题/点赞/评论/转发', '21/12/12/12', [el.topic, el.like, el.cmt, el.share].join('/'));
+  check('AC1 话题/点赞/评论/分享', '21/12/12/12', [el.topic, el.like, el.cmt, el.share].join('/'));
   check('AC1 查看全部评论/发布按钮', '12/1', el.allCmt + '/' + el.fab);
   check('AC1 卡片内企业关注入口数', '9', await evaluate('document.querySelectorAll(".card .mini-follow").length'));
   check('AC1 卡片评论区二级回复数', '2', await evaluate('document.querySelectorAll(".card .cmt-sub").length'));
@@ -275,10 +275,12 @@ async function main() {
   const delAfter = await jq('({mine:window.__APP.state.mine.length,cards:document.querySelectorAll(".card").length,toast:(document.querySelector("[data-toast]")||{}).textContent})');
   check('本人动态可删除', delBefore + '->3/动态已删除', delBefore + '->' + delAfter.mine + '/' + delAfter.toast);
   await shot('24-mine-after-delete.png');
-  // ===== 画板墙 ===== 15 帧
+  // ===== 画板墙 ===== 18 帧（含三频道独立帧）
   await load('boards.html');
-  const bd = await jq('({frames:document.querySelectorAll(".board").length,screens:document.querySelectorAll("[data-frame-screen]").length})');
-  check('画板墙帧数', '15/15', bd.frames + '/' + bd.screens);
+  const bd = await jq('(function(){var secs=Array.prototype.slice.call(document.querySelectorAll(".board"));var m={};["feed-recommended","feed-follow","feed-floor"].forEach(function(k){var el=secs.filter(function(s){return s.getAttribute("data-state")===k;})[0];m[k]=el?el.querySelectorAll(".card").length:-1;});return {frames:secs.length,screens:document.querySelectorAll("[data-frame-screen]").length,states:secs.map(function(s){return s.getAttribute("data-state");}),chan:m};})()');
+  check('画板墙帧数', '18/18', bd.frames + '/' + bd.screens);
+  check('画板三频道帧', 'feed-recommended/feed-follow/feed-floor', bd.states.slice(0, 3).join('/'));
+  check('画板三频道卡数', '12/3/4', bd.chan['feed-recommended'] + '/' + bd.chan['feed-follow'] + '/' + bd.chan['feed-floor']);
   const dims = await jq('({w:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight})');
   await send('Emulation.setDeviceMetricsOverride', { width: Math.min(dims.w, 1440), height: Math.min(dims.h, 1200), deviceScaleFactor: 1, mobile: false });
   await sleep(250);

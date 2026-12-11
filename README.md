@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 直接双击 | 用 Chrome / Edge / Safari 打开仓库根目录的 `index.html` | 不依赖服务器，`file://` 即可运行 |
 | 本地静态服务（可选） | 在仓库根目录执行 `python -m http.server 8080`，再在浏览器访问本机 8080 端口的 `index.html` | 只为方便；不是必需 |
-| 画板墙 | 打开 `boards.html` | 15 帧 375×812 静态画板，一次看完所有状态 |
+| 画板墙 | 打开 `boards.html` | 18 帧 375×812 静态画板，含推荐/关注/本楼层三个独立帧 |
 
 `index.html` 右侧说明栏可以直接跳到任意状态（关注为空 / 无动态 / 加载骨架 / 评论发送失败 / 网络异常 / 审核中 / 被驳回 / 已折叠 / 举报弹层 / 评论浮层 / 发布浮层），也可以点「重置演示数据」。
 截屏取证用 `?bare=1` 隐藏桌面说明栏，只留手机画面（例如 `index.html?bare=1&state=mine-rejected`）。
@@ -17,22 +17,23 @@
 
 ```
 index.html            可点击原型入口（手机外壳 + 操作说明 + 状态直达）
-boards.html           画板墙：15 帧 375×812（AC 逐条对应）
+boards.html           画板墙：18 帧 375×812（含三频道独立帧，AC 逐条对应）
 assets/data.js        12 条虚构动态 + 本人动态 + 推荐关注企业（全部 mock）
 assets/ui.js          纯渲染函数（状态 → HTML），图标全部内联 SVG
 assets/app.js         交互控制器（点赞/评论/举报/关注/发布/删除，本地 state）
 assets/boards.js      画板墙渲染（与原型共用 ui.js，不是另画的贴图）
 assets/app.css        样式（系统字体 + CSS 渐变，无外部字体/图片文件）
-scripts/selfcheck.mjs 自检脚本：headless 浏览器真实点击 + 断言 + 截图
+scripts/selfcheck.mjs 浏览器自检：headless 真实点击 + 断言 + 截图（需 Chromium）
+scripts/staticcheck.mjs 无浏览器静态复核：结构/数据/状态名/画板帧（纯 Node，无依赖）
 docs/screens/         22 张截图（21 张 375×812 @2x 状态帧 + 1 张画板墙总览）
-docs/checks/          interaction-check.log（43 项断言）、ac-states.log（AC 对照）
+docs/checks/          interaction-check.log（45 项断言）、ac-states.log（AC 对照）、static-check.log（26 项静态检查）
 ```
 
 ## 3. 12 条虚构动态
 
 `assets/data.js` 的 `FEED_DATA.posts` 共 **12 条**，发布人、企业名、互动数全部虚构（`沈知远 / 星野云图科技`、`苏晚 / 澜川智造` 等，均为杜撰，不对应任何真实企业或个人信息）。
 
-| # | 发布人 / 企业 | 内容类型 | 图片 | 角标 | 互动（赞/评/转） |
+| # | 发布人 / 企业 | 内容类型 | 图片 | 角标 | 互动（赞/评/分享） |
 | --- | --- | --- | --- | --- | --- |
 | 1 | p01 | 沈知远 / 星野云图科技 | 产品发布（长文） | 9 | 置顶 + 官方 | 1286 / 96 / 42 |
 | 2 | p02 | 苏晚 / 澜川智造 | 产线改造 | 3 | 经营 | 342 / 28 / 11 |
@@ -57,8 +58,8 @@ docs/checks/          interaction-check.log（43 项断言）、ac-states.log（
 
 **AC1 动态卡包含全部元素、样例不少于 12 条**
 
-入口：`index.html` 推荐频道。动态卡（`assets/ui.js` 的 `card()`）包含：头像、昵称、企业名称、认证标识（盾牌「认证」）、发布时间、正文（超过 6 行 `-webkit-line-clamp:6` 折叠 + 「展开全文 / 收起」）、图片九宫格（1/2/4/9 宫格布局，单卡最多 9 张）、话题标签、点赞 / 评论 / 转发数、「查看全部评论」、置顶 / 官方 / 经营角标、右下角发布按钮。
-实测（`docs/checks/interaction-check.log`）：卡片 12 张；头像/昵称/企业/认证/时间各 12；置顶 1、官方 2、经营 2；九宫格 10 个、单格最多 9 张；话题 21 个；卡片内「+ 关注」9 处；卡片评论区二级回复 2 处；折叠 142px → 展开 260px 且按钮切换。证据：`docs/screens/01-feed-recommended.png`、`02-expanded.png`。
+入口：`index.html` 推荐频道。动态卡（`assets/ui.js` 的 `card()`）包含：头像、昵称、企业名称、认证标识（盾牌「认证」）、发布时间、正文（超过 6 行 `-webkit-line-clamp:6` 折叠 + 「展开全文 / 收起」）、图片九宫格（1/2/4/9 宫格布局，单卡最多 9 张）、话题标签、点赞 / 评论 / 分享数、「查看全部评论」、置顶 / 官方 / 经营角标、右下角发布按钮。
+实测（`docs/checks/interaction-check.log`）：卡片 12 张；画板 18 帧且推荐/关注/本楼层三帧卡片数为 12/3/4；头像/昵称/企业/认证/时间各 12；置顶 1、官方 2、经营 2；九宫格 10 个、单格最多 9 张；话题 21 个；卡片内「+ 关注」9 处；卡片评论区二级回复 2 处；折叠 142px → 展开 260px 且按钮切换。证据：`docs/screens/01-feed-recommended.png`、`02-expanded.png`；画板三频道帧见 `docs/screens/23-boards-overview.png`。
 
 **AC2 举报 4 个原因可见，提交后该动态从本人列表隐藏**
 
@@ -101,13 +102,21 @@ docs/checks/          interaction-check.log（43 项断言）、ac-states.log（
 - 所有动态、评论、企业、互动数均为虚构 mock 数据（`assets/data.js`），接口桩位置在 `data.js` 顶部注释与本文档第 3 节，接入真实接口时替换 `FEED_DATA` 即可，渲染层无需改动。
 - 状态只存在页面内存（`window.__APP.state`）；浏览器允许时会顺带写入 localStorage 便于演示，禁止时静默跳过，不影响功能。
 
-## 7. 自检
+## 7. 自检（两条路径）
+
+有 Chromium 内核浏览器时（增强证据，含真实点击与截图）：
 
 ```
-node scripts/selfcheck.mjs        # 需要本机 Chromium 内核浏览器（默认 Edge，可用 EDGE_PATH 指定）
+node scripts/selfcheck.mjs        # 默认 Edge，可用 EDGE_PATH 指定；45 项断言 + 22 张截图
 ```
 
-脚本用 headless 浏览器真实点击每个交互并断言，输出 `docs/checks/interaction-check.log` 与截图；最近一次运行：**43 项断言全部 PASS，EXIT=0**，同时断言「无 JS 运行时错误」「无控制台错误」「无外部网络请求」。
+无浏览器时（结构/数据/状态名/画板帧的静态复核，纯 Node 标准库，不需要 Chromium）：
+
+```
+node scripts/staticcheck.mjs      # 26 项检查，末行 STATIC OK (26 checks)
+```
+
+两条路径都读取同一套 `index.html` / `boards.html` / `assets/*.js`。最近一次运行：selfcheck **45 项断言全部 PASS，EXIT=0**，并输出 `docs/checks/interaction-check.log`、截图与「无 JS 运行时错误 / 无控制台错误 / 无外部网络请求」；staticcheck **26 项 PASS，STATIC OK (26 checks)，EXIT=0**，日志 `docs/checks/static-check.log`。
 
 ## 8. 已知边界
 

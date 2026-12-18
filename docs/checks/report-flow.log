@@ -1,0 +1,71 @@
+# 2549 录屏证据日志 — AC2 举报流程（report-flow.mp4）
+
+- 录屏文件: docs/screens/report-flow.mp4
+- 文件大小: 349944 字节（341.7 KB）
+- 时长: 11.867 秒（ffprobe format.duration）
+- 视频流: h264 / High，750×1624，yuv420p，30/1 fps，解码帧数 356
+- SHA-256: 189f7b718869ef200aa793547b9dd7bf3516256fd025e56cb2c7e28264819796
+- 录制时间: 2026-12-18 20:49:57（Asia/Shanghai）/ 2026-12-18T12:49:57.742Z（UTC）
+- 浏览器: Microsoft Edge Edg/158.0.4370.61 headless（Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0）
+- 页面: index.html?bare=1，视口 375×812 CSS 像素、2x 像素密度（成片 750×1624）；全新临时 profile，读取前清空 localStorage
+- 输入: CDP Input.dispatchMouseEvent（mouseMoved → mousePressed → mouseReleased，命中元素中心点，elementFromPoint 校验通过），未调用元素的 JS click()
+- 录帧: CDP Page.captureScreenshot 实时逐帧抓取（JPEG 质量 95，真实渲染帧，正常连续抓帧约 0.1 秒/帧），共 113 帧，覆盖 11.82 秒；非静态截图拼接、无事后修图
+- 抓帧节奏: 每次派发鼠标事件前先等待在途抓帧结束并暂停抓帧，点击后恢复连续抓帧（每次暂停约 0.3 秒，避免截图编码与输入事件互相干扰）；成片按帧时间戳编码为 30 fps，停顿处重复补帧
+- 编码: ffmpeg libx264，preset slow，crf 22，30 fps 恒定帧率，JPEG 全范围转限幅 yuv420p，faststart，无音轨
+- 复现: node scripts/record-report-flow.mjs（依赖 Edge、ffmpeg、ffprobe；可用 EDGE_PATH / FFMPEG_PATH / FFPROBE_PATH 指定路径）
+
+## 步骤与时间戳（相对录屏起点，秒）
+
+| 时间 | 操作 / 状态 | DOM 实测 |
+| --- | --- | --- |
+| 0.08 | 初始推荐流 | cards=12，首卡 p01=沈知远 / 星野云图科技 |
+| 2.56 | 点击第 1 张卡片右上角「⋯」 | 真实鼠标事件命中 .card[data-id=p01] [data-act=more] |
+| 3.19 | 卡片菜单已展开 | menu=true，选项=不感兴趣/举报，cards=12 |
+| 3.96 | 点击菜单里的「举报」 | 命中 [data-menu] [data-act=open-report] |
+| 4.72 | 举报弹层打开：4 个原因全部可见，未选中不可提交 | 标题=举报该动态；4 项=广告营销硬广、导流、频繁刷屏 / 不实信息虚假陈述、伪造资质 / 侵权抄袭、冒用他人内容 / 其他其他不当内容；提交按钮禁用=true |
+| 6.37 | 点击原因「不实信息」 | 命中 [data-reason=1] |
+| 6.94 | 原因已选中，提交按钮可点 | 选中=不实信息虚假陈述、伪造资质；提交按钮禁用=false |
+| 8.38 | 点击「提交举报」 | 命中 [data-act=submit-report] |
+| 8.87 | 提交成功：提示「已提交，感谢反馈」，p01 从列表隐藏 | cards 12→11；toast=已提交，感谢反馈；p01 仍在列表=false；首卡变为 p02=苏晚；hidden=["p01"]；reports=1（不实信息） |
+| 10.41 | 提示消失后（列表保持 11 条） | cards=11；p01 仍在列表=false；首卡 p02=苏晚；hidden=["p01"] |
+
+## 关键断言（录制脚本实时读取页面 DOM / window.__APP.state）
+
+- 初始推荐流动态卡片 12 条，首卡 p01 沈知远 / 星野云图科技；
+- 点「⋯」后菜单展开，选项 不感兴趣 / 举报；点「举报」后 data-sheet=report 出现，.reason 数量 4，文案 广告营销 / 不实信息 / 侵权 / 其他，未选中时提交按钮 disabled=true；
+- 点选「不实信息」后 .reason.on 仅 1 项且为不实信息，提交按钮 disabled=false；
+- 点「提交举报」后：data-sheet=report 关闭，卡片 12→11，data-toast 文案「已提交，感谢反馈」，p01 卡片从 DOM 消失，首卡变为 p02 苏晚，window.__APP.state.hidden=["p01"]，reports 1 条（不实信息）；
+- toast 自动消失后卡片仍为 11 条、p01 仍不存在；末尾再次读取：{"cards":11,"p01":false,"firstId":"p02","firstName":"苏晚","hidden":["p01"],"reports":1}
+- 录制期间 CDP 运行时异常/控制台错误: []
+
+## ffprobe（成片实测）
+
+--- json
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "profile": "High",
+      "width": 750,
+      "height": 1624,
+      "pix_fmt": "yuv420p",
+      "avg_frame_rate": "30/1",
+      "duration": "11.866667",
+      "nb_read_frames": "356",
+      "side_data_list": [
+        {}
+      ]
+    }
+  ],
+  "format": {
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration": "11.866667",
+    "size": "349944",
+    "bit_rate": "235917"
+  }
+}
+---
+
+RECORD OK：113 帧 / 11.82 秒 / 341.7 KB / docs/screens/report-flow.mp4

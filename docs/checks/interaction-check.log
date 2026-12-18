@@ -1,5 +1,5 @@
 浏览器: headless msedge.exe
-时间: 2026-12-11T17:44:52.772Z
+时间: 2026-12-18T12:56:45.089Z
 
 ITEM | EXPECT | ACTUAL | RESULT
 AC1 首屏渲染完成(无JS错误) | 1/0 | 1/0 | PASS

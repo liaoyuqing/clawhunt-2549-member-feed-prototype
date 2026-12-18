@@ -1,0 +1,93 @@
+# 2549 录屏解码 / 抽帧核验日志 — AC2 举报流程
+
+- 核验对象: docs/screens/report-flow.mp4（录屏生成日志见 docs/checks/report-flow.log）
+- 文件大小: 349944 字节（341.7 KB）；SHA-256: 189f7b718869ef200aa793547b9dd7bf3516256fd025e56cb2c7e28264819796
+- 核验环境: Windows 11、ffmpeg/ffprobe（PATH）、Pillow（仅用于把解码帧排成拼版）；抽帧来源为成片 MP4，不是从页面重新截图
+
+## 1. ffprobe（含解码帧计数）
+
+命令:
+
+    ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=codec_name,profile,width,height,pix_fmt,color_range,avg_frame_rate,r_frame_rate,nb_read_frames,duration,bit_rate:format=duration,size,bit_rate,format_name -of json docs/screens/report-flow.mp4
+
+输出（关键字段；数值取自上条命令的实际输出，仅省去无关空白）:
+
+    {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+    {
+    "codec_name": "h264",
+    "profile": "High",
+    "width": 750,
+    "height": 1624,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "avg_frame_rate": "30/1",
+    "r_frame_rate": "30/1",
+    "duration": "11.866667",
+    "bit_rate": "232129",
+    "nb_read_frames": "356",
+    "side_data_list": [
+    {}
+    ]
+    }
+    ],
+    "format": {
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration": "11.866667",
+    "size": "349944",
+    "bit_rate": "235917"
+    }
+    }
+
+结论: H.264 High / 750×1624 / yuv420p（color_range=tv）/ 30 fps / 时长 11.867 秒 / 解码帧 356，满足「MP4、≥8 秒」。
+
+音轨另查: `ffprobe -v error -show_entries stream=index,codec_type,codec_name -of compact docs/screens/report-flow.mp4` → `stream|index=0|codec_name=h264|codec_type=video|`，全片仅 1 条视频流、无音轨（编码时 `-an`）。
+
+## 2. 全片解码
+
+命令:
+
+    ffmpeg -v error -i docs/screens/report-flow.mp4 -f null -
+
+输出:
+
+    decode_exit=0
+    decode_stderr=（空）
+
+结论: 全片 356 帧可被 ffmpeg 正常解码，无错误输出。
+
+## 3. 关键帧抽帧（来自成片 MP4 解码）
+
+命令（t 为成片相对秒数，逐张执行 6 次）:
+
+    ffmpeg -y -v error -ss 1.0 -i docs/screens/report-flow.mp4 -frames:v 1 -update 1 ../_tools/verify/t01.png
+    ffmpeg -y -v error -ss 3.0 -i docs/screens/report-flow.mp4 -frames:v 1 -update 1 ../_tools/verify/t02.png
+    ffmpeg -y -v error -ss 5.4 -i docs/screens/report-flow.mp4 -frames:v 1 -update 1 ../_tools/verify/t03.png
+    ffmpeg -y -v error -ss 7.4 -i docs/screens/report-flow.mp4 -frames:v 1 -update 1 ../_tools/verify/t04.png
+    ffmpeg -y -v error -ss 9.2 -i docs/screens/report-flow.mp4 -frames:v 1 -update 1 ../_tools/verify/t05.png
+    ffmpeg -y -v error -ss 11.2 -i docs/screens/report-flow.mp4 -frames:v 1 -update 1 ../_tools/verify/t06.png
+
+输出: 6 张 PNG 全部为 750×1624（t01=488837、t02=480474、t03=388231、t04=398383、t05=429315、t06=424155 字节）。
+
+逐帧目检（人工查看上述从 MP4 解码出的 6 张原尺寸帧）:
+
+| 帧 | -ss | 画面实测 |
+| --- | --- | --- |
+| t01 | 1.0s | 会员动态推荐频道初始态：首卡沈知远 / 星野云图科技，右上角「⋯」按钮可见；下方 9 宫格与底部导航完整 |
+| t02 | 3.0s | 点「⋯」后，第 1 张卡片右上角菜单展开，两项「不感兴趣」「举报」清晰可见 |
+| t03 | 5.4s | 举报弹层「举报该动态」打开：广告营销 / 不实信息 / 侵权 / 其他 4 个选项全部可见，均未选中，「提交举报」为置灰禁用态 |
+| t04 | 7.4s | 「不实信息」单选项变为蓝色选中态（其余 3 项未选），底部「提交举报」变为蓝色可点 |
+| t05 | 9.2s | 页面居中 toast「已提交，感谢反馈」清晰可见；p01 已从列表消失，首卡变为 p02 苏晚 / 澜川智造 |
+| t06 | 11.2s | toast 已消失；首卡仍为 p02 苏晚 / 澜川智造；p01 未回到列表；列表为移除后的 11 条 |
+
+结论: 成片依次拍到「点⋯ → 举报 → 4 个原因都可见 → 选不实信息 → 提交 → 提示已提交，感谢反馈 → 该动态从列表消失」的完整过程，关键文字均可读。
+
+## 4. 拼版（仅便于快速阅览）
+
+- 文件: docs/checks/report-flow-frames.png（1168×1862，803038 字节）
+- 组成: 上述 6 张 MP4 解码帧缩排为 3×2（每张缩放到 360×780），并在下方加蓝色阶段标题与说明文字；未修改任何帧内像素内容。
+- 画面中的 6 个阶段依次为：初始推荐流 → 点「⋯」菜单 → 4 个原因弹层 → 选中不实信息 → 已提交提示 → 提示消失后的 11 条列表。
+
+VERIFY OK：解码通过，6 张关键帧覆盖 AC2 全部要求画面。

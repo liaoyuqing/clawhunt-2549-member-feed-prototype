@@ -1,5 +1,5 @@
 无浏览器静态复核: node scripts/staticcheck.mjs
-Node: v26.13.1  时间: 2026-12-11T17:45:22.113Z
+Node: v22.22.2  时间: 2026-12-18T12:57:00.112Z
 
 ITEM | EXPECT | ACTUAL | RESULT
 index.html 引用本地 data/ui/app 三个脚本 | 3/3 | 3/3 | PASS

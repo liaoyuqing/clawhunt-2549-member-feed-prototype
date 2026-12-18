@@ -9,6 +9,7 @@
 | 直接双击 | 用 Chrome / Edge / Safari 打开仓库根目录的 `index.html` | 不依赖服务器，`file://` 即可运行 |
 | 本地静态服务（可选） | 在仓库根目录执行 `python -m http.server 8080`，再在浏览器访问本机 8080 端口的 `index.html` | 只为方便；不是必需 |
 | 画板墙 | 打开 `boards.html` | 18 帧 375×812 静态画板，含推荐/关注/本楼层三个独立帧 |
+| AC2 录屏 | 打开 `docs/screens/report-flow.mp4`（11.867 秒，H.264/MP4，750×1624） | 本机 Edge（headless）真实点击 + 实时抓帧：点「⋯」→ 举报 → 4 个原因 → 选「不实信息」→ 提交 → 「已提交，感谢反馈」→ 该动态从列表消失 |
 
 `index.html` 右侧说明栏可以直接跳到任意状态（关注为空 / 无动态 / 加载骨架 / 评论发送失败 / 网络异常 / 审核中 / 被驳回 / 已折叠 / 举报弹层 / 评论浮层 / 发布浮层），也可以点「重置演示数据」。
 截屏取证用 `?bare=1` 隐藏桌面说明栏，只留手机画面（例如 `index.html?bare=1&state=mine-rejected`）。
@@ -24,9 +25,10 @@ assets/app.js         交互控制器（点赞/评论/举报/关注/发布/删�
 assets/boards.js      画板墙渲染（与原型共用 ui.js，不是另画的贴图）
 assets/app.css        样式（系统字体 + CSS 渐变，无外部字体/图片文件）
 scripts/selfcheck.mjs 浏览器自检：headless 真实点击 + 断言 + 截图（需 Chromium）
+scripts/record-report-flow.mjs AC2 举报流程录屏：headless Edge 真实点击 + CDP 实时抓帧，ffmpeg 编码 MP4
 scripts/staticcheck.mjs 无浏览器静态复核：结构/数据/状态名/画板帧（纯 Node，无依赖）
-docs/screens/         22 张截图（21 张 375×812 @2x 状态帧 + 1 张画板墙总览）
-docs/checks/          interaction-check.log（45 项断言）、ac-states.log（AC 对照）、static-check.log（26 项静态检查）
+docs/screens/         22 张截图（21 张 375×812 @2x 状态帧 + 1 张画板墙总览）+ report-flow.mp4（AC2 录屏，11.867 秒）
+docs/checks/          interaction-check.log（45 项断言）、ac-states.log（AC 对照）、static-check.log（26 项静态检查）、report-flow.log（录屏步骤/断言/ffprobe）、report-flow-verify.log（解码/抽帧核验）、report-flow-frames.png（录屏 6 关键帧拼版）
 ```
 
 ## 3. 12 条虚构动态
@@ -65,6 +67,7 @@ docs/checks/          interaction-check.log（45 项断言）、ac-states.log（
 
 入口：动态卡右上「⋯」→ 举报（评论浮层底部也有「举报该动态」企业号入口）→ 弹层列出 **广告营销 / 不实信息 / 侵权 / 其他** 四个单选 → 选中后「提交举报」可点 → 提交后该动态从列表移除、顶部 toast「已提交，感谢反馈」，并把 `{postId, reason, at}` 写入本地 state（`window.__APP.state.reports`，`hidden` 同步记录）。
 实测：原因 4 个、未选中时提交按钮 disabled；提交后卡片 12 → 11，toast 文案一致，`state.hidden=["p01"]`、`state.reports[0].reason="不实信息"`。证据：`docs/screens/08-report-sheet.png`、`10-report-submitted.png`、`11-after-removal.png`。
+录屏（返修 1 补证）：`docs/screens/report-flow.mp4`，11.867 秒 H.264 MP4（750×1624，30 fps，349944 字节）。成片完整拍到点「⋯」→ 菜单「举报」→ 4 个原因可见（未选中不可提交）→ 选「不实信息」→ 「提交举报」→ toast「已提交，感谢反馈」→ 该动态从列表消失（12→11，首卡变为 p02 苏晚）。录制方式与步骤时间戳见 `docs/checks/report-flow.log`；解码抽帧见 `docs/checks/report-flow-verify.log` 与 `docs/checks/report-flow-frames.png`。
 
 **AC3 「审核中」与「被驳回」各一帧，驳回画板显示原因**
 
@@ -115,6 +118,15 @@ node scripts/selfcheck.mjs        # 默认 Edge，可用 EDGE_PATH 指定；45 �
 ```
 node scripts/staticcheck.mjs      # 26 项检查，末行 STATIC OK (26 checks)
 ```
+
+AC2 录屏复核（可选，需 Edge + ffmpeg/ffprobe）：
+
+```
+node scripts/record-report-flow.mjs   # 重录 AC2 流程：写出 docs/screens/report-flow.mp4 与 docs/checks/report-flow.log
+ffmpeg -v error -i docs/screens/report-flow.mp4 -f null -   # 全片解码，无输出、退出码 0
+```
+
+最近一次录制：11.867 秒 / 356 帧 / 341.7 KB，H.264 High、750×1624、30 fps；ffprobe 与步骤时间戳见 `docs/checks/report-flow.log`。从成片按 1.0 / 3.0 / 5.4 / 7.4 / 9.2 / 11.2 秒抽 6 张关键帧目检：菜单、4 个原因、选中态、提交提示、移除后的 11 条列表均清晰可读（见 `docs/checks/report-flow-verify.log` 与 `docs/checks/report-flow-frames.png`）。
 
 两条路径都读取同一套 `index.html` / `boards.html` / `assets/*.js`。最近一次运行：selfcheck **45 项断言全部 PASS，EXIT=0**，并输出 `docs/checks/interaction-check.log`、截图与「无 JS 运行时错误 / 无控制台错误 / 无外部网络请求」；staticcheck **26 项 PASS，STATIC OK (26 checks)，EXIT=0**，日志 `docs/checks/static-check.log`。
 
